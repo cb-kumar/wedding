@@ -101,8 +101,8 @@ h2 .te{font-size:.85em;line-height:1.5;letter-spacing:0}
 .pinwrap{position:relative}
 #hero{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;color:var(--gold-l);
   background:radial-gradient(circle at 50% 25%,#7a1a30 0%,var(--maroon) 50%,var(--maroon-d) 100%);padding:calc(70px + env(safe-area-inset-top)) 22px 64px}
-.hero-photo{position:absolute;top:0;left:0;right:0;height:66%;overflow:hidden;z-index:0}
-.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:44% 25%;will-change:transform}
+.hero-photo{position:absolute;top:0;left:0;right:0;height:37%;min-height:270px;overflow:hidden;z-index:0}
+.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:78% 30%;transform-origin:80% 35%;will-change:transform}
 .hero-photo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,6,16,.55) 0%,rgba(43,6,16,0) 28%,rgba(43,6,16,.15) 55%,var(--maroon) 100%)}
 .hero-photo::before{content:'';position:absolute;top:-20%;left:-60%;width:40%;height:150%;z-index:2;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(100deg,transparent,rgba(255,241,168,.25),transparent);transform:rotate(14deg);animation:sweep 8s ease-in-out 3s infinite}
 #hero .mandala{position:absolute;top:50%;left:50%;width:520px;height:520px;margin:-260px 0 0 -260px;opacity:.09;animation:spin 60s linear infinite;pointer-events:none;z-index:1}
@@ -112,7 +112,7 @@ h2 .te{font-size:.85em;line-height:1.5;letter-spacing:0}
 .amp{font-size:34px;color:var(--gold);font-family:'Great Vibes',cursive;display:block;margin:-6px 0 -8px}
 .draw{font-family:'Great Vibes',cursive;font-size:58px;fill:url(#gg);fill-opacity:0;stroke:#f3e5ab;stroke-width:1.1;stroke-dasharray:420;stroke-dashoffset:420}
 .draw.cin{font-family:'Cinzel',serif;font-weight:700;font-size:40px;letter-spacing:.04em}
-.app.go .hname .draw,.dsvg.go .draw{animation:drawin 2.8s cubic-bezier(.5,0,.3,1) forwards,fillin 1.1s ease 2.3s forwards}
+.hero-inner.go .hname .draw,.dsvg.go .draw{animation:drawin 2.8s cubic-bezier(.5,0,.3,1) forwards,fillin 1.1s ease 2.3s forwards}
 @keyframes drawin{to{stroke-dashoffset:0}}
 @keyframes fillin{to{fill-opacity:1;stroke-width:.35}}
 .hero-date{margin-top:14px;display:inline-block;border:1px solid rgba(212,175,55,.5);border-radius:14px;padding:10px 22px;background:rgba(0,0,0,.2);backdrop-filter:blur(4px)}
@@ -413,11 +413,12 @@ footer p{opacity:.8;font-size:16px;margin-top:6px}
       <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="none" stroke="currentColor" stroke-width=".6" stroke-dasharray="3 3"/><circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" stroke-width=".5"/></svg>
       <div class="bb"><span class="b1">B</span><span class="b2">B</span></div>
     </div>
-    <div class="fnames"><span class="gold-text">Bhargava</span><i>♥</i><span class="gold-text">Bhagya</span></div>
     <div class="divider" style="margin:14px auto">❖</div>
     <p class="te keep" style="font-size:17px;color:#fff1a8;opacity:1;font-weight:600">మీ రాకతో మా వేడుక పరిపూర్ణమవుతుంది 🙏</p>
     <p class="en" style="font-style:italic;font-size:19px">Your presence will make our celebration complete.</p>
     <p id="footGuest" hidden style="margin-top:16px;font-family:'Great Vibes',cursive;font-size:26px;color:var(--gold);opacity:1"></p>
+    <div class="divider" style="margin:22px auto 14px">❖</div>
+    <div class="fnames"><span class="gold-text">Bhargava</span><i>♥</i><span class="gold-text">Bhagya</span></div>
   </footer>
 </main>
 
@@ -588,7 +589,7 @@ function openInvite(){
   setTimeout(()=>env.classList.add('out'),2050);
   setTimeout(()=>{
     cover.classList.add('done');started=true;
-    $('app').classList.add('go');
+    $('heroInner').classList.add('go');
     $('fab').hidden=false;$('langBtn').hidden=false;
     document.body.style.overflow='';
     scrollTo(0,0);pageFx.start();pageFx.burst(10);
@@ -622,20 +623,25 @@ $('petalBtn').addEventListener('click',()=>{pageFx.burst(16);toast('Blessings �
     const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;
     bar.style.width=(h>0?y/h*100:0)+'%';
     let p=prog(heroWrap);
-    heroImg.style.transform='scale('+(1+p*.35)+') translateY('+(p*-4)+'%)';
+    heroImg.style.transform='scale('+(1+p*.08)+')';
     heroInner.style.opacity=clamp(1-p*1.7,0,1);
     heroInner.style.transform='translateY('+(p*-70)+'px) scale('+(1-p*.08)+')';
     hint.style.opacity=clamp(.6-p*3,0,.6);
     p=prog(story);const t=p*slides.length;let active=0;
+    const ops=[];
     slides.forEach((e,i)=>{
       const d=t-(i+.5),a=Math.abs(d),o=clamp((.5-a)*4,0,1);
+      ops[i]=o;
       e.style.opacity=o;
       e.style.transform='translateY(calc(-50% + '+(d*-110)+'px)) scale('+(1-Math.min(a,.7)*.16)+')';
       e.style.filter=o<1?'blur('+((1-o)*9)+'px)':'none';
       if(a<.5)active=i;
     });
     sdots.forEach((x,i)=>x.classList.toggle('on',i===active));
-    if(active===3&&started)dateSvg.classList.add('go');
+    if(started){
+      if(ops[3]>.35)dateSvg.classList.add('go');else if(ops[3]<.02)dateSvg.classList.remove('go');
+      const hp=prog(heroWrap);if(hp<.1)heroInner.classList.add('go');else if(hp>.6)heroInner.classList.remove('go');
+    }
     glow.style.transform='translate('+Math.sin(p*6)*50+'px,'+(p-.5)*-160+'px) scale('+(1+p*.8)+')';
     p=prog(wordsWrap);const lit=Math.round(clamp(p*1.25,0,1)*ws.length);
     ws.forEach((w,i)=>w.classList.toggle('lit',i<lit));
