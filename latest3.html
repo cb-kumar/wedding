@@ -445,6 +445,11 @@ body.l-both span.te+span.en::before,body.l-both span.en+span.te::before{content:
 .lbx.t{top:0}.lbx.b{bottom:0}
 body.cine .lbx{height:8.5vh}
 .flash{position:fixed;inset:0;z-index:108;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 42%,#fff6d8,#ffd27a 55%,#c98a2a)}
+
+/* ===== flames pulse with the music ===== */
+.lampstage.beaton .dy .fl{transition:none;transform:scale(calc(1 + var(--b,0)*.5))}
+.lampstage.beaton .dy .gl{transition:none;opacity:calc(.6 + var(--b,0)*.4);transform:scale(calc(.9 + var(--b,0)*.5));transform-box:fill-box;transform-origin:50% 50%}
+.lampstage.beaton::before{transition:none;opacity:calc(.55 + var(--l,0)*.45)}
 </style>
 </head>
 <body class="l-both">
@@ -718,7 +723,7 @@ body.cine .lbx{height:8.5vh}
     <p id="footGuest" hidden style="margin-top:16px;font-family:'Great Vibes',cursive;font-size:26px;color:var(--gold);opacity:1"></p>
     <div class="divider" style="margin:22px auto 14px">❖</div>
     <div class="fnames"><span class="gold-text">Bhargava</span><i>♥</i><span class="gold-text">Bhagya</span></div>
-    <p style="margin-top:26px;font-family:'Cinzel',serif;font-size:10px;letter-spacing:.22em;color:var(--gold);opacity:.45">VERSION 26 · CINEMATIC</p>
+    <p style="margin-top:26px;font-family:'Cinzel',serif;font-size:10px;letter-spacing:.22em;color:var(--gold);opacity:.45">VERSION 27 · FLAMES IN RHYTHM</p>
   </footer>
 </main>
 
@@ -775,7 +780,9 @@ let actx=null,master=null,musicWanted=true,musicOn=false,playing=null,curTrack='
 const bufP={};
 try{const q=(qs.get('music')||'').toLowerCase(),sv=localStorage.getItem('bbTrack');
   if(q==='off')musicWanted=false;else if(TRACKS[q])curTrack=q;else if(TRACKS[sv])curTrack=sv}catch(e){}
-function ctxInit(){if(actx)return;actx=new (window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.connect(actx.destination)}
+let analyser=null;
+function ctxInit(){if(actx)return;actx=new (window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.connect(actx.destination);
+  analyser=actx.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.45;master.connect(analyser)}
 function decode(id){
   if(bufP[id])return bufP[id];
   bufP[id]=new Promise((res,rej)=>{
@@ -1191,11 +1198,33 @@ const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
   $('pullAgain').addEventListener('click',()=>{flip.classList.remove('on')});
 })();
 
-/* --- 2. light the lamp --- */
+/* --- 2. light the lamp (and let the flames dance to the music's beat) --- */
 (function(){
-  const lamp=$('lamp'),cap=$('lampCap');let lit=false;
-  function toggle(){lit=!lit;lamp.classList.toggle('lit',lit);cap.style.opacity=lit?0:1;
-    if(lit){buzz(30);setTimeout(()=>{try{pageFx.burst(18)}catch(e){}},600)}}
+  const lamp=$('lamp'),cap=$('lampCap'),dys=[...lamp.querySelectorAll('.dy')];let lit=false,visible=false,raf=0,beatsOn=false,igniteT=0;
+  // diya order in the row is 2,1,0,1,2 (centre first): each ring of lamps answers the beat a moment later, like a ripple
+  const lag=dys.map(d=>[0,70,140][+getComputedStyle(d).getPropertyValue('--i')||0]);
+  let lastBeat=-1e9,avg=0,lvl=0;const bins=new Uint8Array(512);
+  function tick(now){
+    raf=0;if(!lit||!visible||!beatsOn)return;
+    if(musicOn&&analyser&&actx.state==='running'){
+      analyser.getByteFrequencyData(bins);
+      let e=0;for(let i=1;i<=10;i++)e+=bins[i];e/=10;                     // bass + low-mid energy (about 40–450 Hz)
+      avg+=(e-avg)*.06;
+      lvl+=(clamp((e-avg*.6)/(120),0,1)-lvl)*.35;
+      if(e>avg*1.17+5&&e>38&&now-lastBeat>230){lastBeat=now}
+    }else{avg=0;lvl*=.9}
+    dys.forEach((d,i)=>{const dt=now-lastBeat-lag[i];d.style.setProperty('--b',dt<0?0:Math.exp(-dt/170).toFixed(3))});
+    lamp.style.setProperty('--l',lvl.toFixed(3));
+    raf=requestAnimationFrame(tick);
+  }
+  function run(){if(!raf&&lit&&visible&&beatsOn)raf=requestAnimationFrame(tick)}
+  function toggle(){
+    lit=!lit;lamp.classList.toggle('lit',lit);cap.style.opacity=lit?0:1;clearTimeout(igniteT);
+    if(lit){buzz(30);setTimeout(()=>{try{pageFx.burst(18)}catch(e){}},600);
+      igniteT=setTimeout(()=>{beatsOn=true;lamp.classList.add('beaton');run()},2600)}   // once the flames have all caught
+    else{beatsOn=false;lamp.classList.remove('beaton');dys.forEach(d=>d.style.removeProperty('--b'))}
+  }
+  new IntersectionObserver(es=>{visible=es[0].isIntersecting;run()},{threshold:.1}).observe(lamp);
   lamp.addEventListener('click',toggle);
   lamp.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
 })();
