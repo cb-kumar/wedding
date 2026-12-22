@@ -221,6 +221,12 @@ footer p{opacity:.8;font-size:16px;margin-top:6px}
 .toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-80px);z-index:120;background:var(--maroon);color:var(--gold-l);padding:10px 18px;border-radius:999px;border:1px solid var(--gold);font-size:15px;transition:transform .4s}
 .toast.show{transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none;filter:none}.draw{stroke-dashoffset:0;fill-opacity:1}}
+
+/* ===== palace-arch section edges (dark <-> light) ===== */
+#events::before,#contact::before,#events::after,#contact::after{content:"";position:absolute;left:0;right:0;height:25px;z-index:5;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24'%3E%3Cpath d='M0 0H48V6A24 18 0 0 1 0 6Z' fill='%232B0610'/%3E%3Cpath d='M44 6A20 13 0 0 1 4 6' fill='none' stroke='%23D4AF37' stroke-opacity='.45' stroke-width='1'/%3E%3Cpath d='M48 6A24 18 0 0 1 0 6' fill='none' stroke='%23D4AF37' stroke-width='1.5'/%3E%3Ccircle cx='0' cy='6' r='2.6' fill='%23D4AF37'/%3E%3Ccircle cx='48' cy='6' r='2.6' fill='%23D4AF37'/%3E%3Ccircle cx='24' cy='24' r='1.6' fill='%23D4AF37'/%3E%3C/svg%3E") repeat-x center top/48px 24px}
+#events::before,#contact::before{top:-1px}
+#events::after,#contact::after{bottom:-1px;transform:scaleY(-1)}
+#story .stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;pointer-events:none;background:linear-gradient(180deg,transparent,var(--maroon-d))}
 </style>
 </head>
 <body class="l-both">
