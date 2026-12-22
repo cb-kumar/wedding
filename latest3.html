@@ -450,6 +450,27 @@ body.cine .lbx{height:8.5vh}
 .lampstage.beaton .dy .fl{transition:none;transform:scale(calc(1 + var(--b,0)*.5))}
 .lampstage.beaton .dy .gl{transition:none;opacity:calc(.6 + var(--b,0)*.4);transform:scale(calc(.9 + var(--b,0)*.5));transform-box:fill-box;transform-origin:50% 50%}
 .lampstage.beaton::before{transition:none;opacity:calc(.55 + var(--l,0)*.45)}
+
+/* ===================== 3-D curtains (drawn on canvas) ===================== */
+#drape{position:fixed;inset:0;z-index:102;touch-action:none;overflow:hidden;cursor:grab;user-select:none;-webkit-user-select:none}
+#drape.gone{opacity:0;transition:opacity .6s ease;pointer-events:none}
+#drCv{position:absolute;inset:0;width:100%;height:100%}
+.dr-cord{position:absolute;left:50%;top:34px;width:4px;margin-left:-2px;height:55vh;z-index:3;border-radius:2px;pointer-events:none;
+  background:repeating-linear-gradient(180deg,#8a6a10 0 3px,#f6e08a 3px 5px,#b8860b 5px 8px);box-shadow:0 0 6px rgba(0,0,0,.35)}
+.dr-tassel{position:absolute;left:50%;top:55vh;width:54px;height:96px;margin-left:-27px;z-index:4;border:0;background:none;cursor:grab;touch-action:none;padding:0}
+.dr-tassel .tw{display:block;animation:tbob 2.4s ease-in-out infinite;transform-origin:50% 0}
+.dr-tassel.held .tw,.dr-tassel.run .tw{animation:none}
+@keyframes tbob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(7px) rotate(1.5deg)}}
+.dr-tassel .tb{display:block;width:26px;height:26px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7c4,#d4af37 52%,#7a5a0c);box-shadow:0 4px 8px rgba(0,0,0,.45)}
+.dr-tassel .tn{display:block;width:12px;height:15px;margin:-3px auto 0;border-radius:3px;background:linear-gradient(90deg,#7a5a0c,#f6e08a,#7a5a0c)}
+.dr-tassel .tf{display:block;width:40px;height:46px;margin:-1px auto 0;border-radius:5px 5px 16px 16px;box-shadow:0 5px 8px rgba(0,0,0,.3);
+  background:repeating-linear-gradient(90deg,#b8860b 0 2px,#fbe89a 2px 4px,#9a7210 4px 6px)}
+.dr-hint{position:absolute;left:0;right:0;bottom:calc(9% + env(safe-area-inset-bottom));z-index:3;text-align:center;pointer-events:none;color:#4A0E1C;transition:opacity .35s}
+.dr-hint .dh-t{display:block;font-family:'Cinzel',serif;font-size:12px;letter-spacing:.26em;text-transform:uppercase;font-weight:700;text-shadow:0 0 10px #fff,0 0 22px #fff,0 0 34px rgba(255,255,255,.9)}
+.dr-hint .dh-t .te{letter-spacing:.02em;text-transform:none;font-size:15px}
+.dr-hint i{display:block;font-style:normal;font-size:26px;line-height:.9;margin-top:6px;animation:dbounce 1.4s ease-in-out infinite;text-shadow:0 0 10px #fff,0 0 20px #fff}
+@keyframes dbounce{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(10px);opacity:1}}
+@media (min-width:900px){.dr-tassel{width:64px;height:112px;margin-left:-32px}.dr-hint .dh-t{font-size:15px}.dr-hint .dh-t .te{font-size:18px}}
 </style>
 </head>
 <body class="l-both">
@@ -500,6 +521,12 @@ body.cine .lbx{height:8.5vh}
   <div class="mpick" id="mpick"><span class="mp-l"><span class="en">Choose your music</span><span class="te">సంగీతం</span></span>
     <button class="mh" data-t="a" aria-label="Music one">❤️</button><button class="mh" data-t="b" aria-label="Music two">♥️</button><button class="mh off" data-t="off" aria-label="No music">🔇</button></div>
   </div>
+</div>
+<div id="drape" aria-label="Pull the cord down to open the curtains">
+  <canvas id="drCv"></canvas>
+  <div class="dr-hint" id="drHint"><span class="dh-t"><span class="en">Pull the cord down</span><span class="te">తాడును కిందికి లాగండి</span></span><i>⌄</i></div>
+  <div class="dr-cord" id="drCord"></div>
+  <button class="dr-tassel" id="drTassel" aria-label="Pull down to open the curtains"><span class="tw"><span class="tb"></span><span class="tn"></span><span class="tf"></span></span></button>
 </div>
 <div class="lbx t"></div><div class="lbx b"></div><div class="flash" id="flash"></div>
 
@@ -723,7 +750,7 @@ body.cine .lbx{height:8.5vh}
     <p id="footGuest" hidden style="margin-top:16px;font-family:'Great Vibes',cursive;font-size:26px;color:var(--gold);opacity:1"></p>
     <div class="divider" style="margin:22px auto 14px">❖</div>
     <div class="fnames"><span class="gold-text">Bhargava</span><i>♥</i><span class="gold-text">Bhagya</span></div>
-    <p style="margin-top:26px;font-family:'Cinzel',serif;font-size:10px;letter-spacing:.22em;color:var(--gold);opacity:.45">VERSION 27 · FLAMES IN RHYTHM</p>
+    <p style="margin-top:26px;font-family:'Cinzel',serif;font-size:10px;letter-spacing:.22em;color:var(--gold);opacity:.45">VERSION 28 · 3D CURTAINS</p>
   </footer>
 </main>
 
@@ -1049,6 +1076,113 @@ $('env').addEventListener('click',e=>{if(opened)return;const w=$('wax');w.classL
   window.__envRelease=()=>{cam.classList.remove('live');void cam.offsetWidth;cam.style.transform='';cam.classList.add('on')};
 })();
 $('petalBtn').addEventListener('click',()=>{pageFx.burst(16);toast('Blessings 🙏')});
+
+/* ---------- 3-D curtains: pull the cord down, the drapes glide apart and gather into folds ---------- */
+(function(){
+  const dr=$('drape'),cv=$('drCv'),g=cv.getContext('2d'),cord=$('drCord'),tas=$('drTassel'),hint=$('drHint'),rig=$('rig');
+  const S=150;
+  let W=0,H=0,dpr=1,p=0,pd=0,pdPrev=0,vel=0,drag=null,anim=null,done=false,last=performance.now(),tick=0;
+  // fabric: sheer ivory with bands of marigold, rose, teal, saffron, violet and green, each edged in gold zari
+  const Z=['#D4AF37',1];const BANDS=[[3.2,'#FBF7EE',.86],[.16,...Z],[1.1,'#F6A21E',.98],[.16,...Z],[.55,'#FBF7EE',.86],[.16,...Z],[1.1,'#E94B8A',.98],[.16,...Z],[.55,'#FBF7EE',.86],[.16,...Z],[1.1,'#17A8A2',.98],[.16,...Z],
+    [.55,'#FBF7EE',.86],[.16,...Z],[1.1,'#F26A2E',.98],[.16,...Z],[.55,'#FBF7EE',.86],[.16,...Z],[1.1,'#8E44AD',.98],[.16,...Z],[.55,'#FBF7EE',.86],[.16,...Z],[1.1,'#3FAE5A',.98],[.16,...Z],[3.6,'#FBF7EE',.86]];
+  const LUT=new Float32Array(256*4);
+  (function(){let tot=0;BANDS.forEach(b=>tot+=b[0]);let bi=0,cum=BANDS[0][0]/tot;
+    for(let i=0;i<256;i++){const u=(i+.5)/256;while(u>cum&&bi<BANDS.length-1){bi++;cum+=BANDS[bi][0]/tot}
+      const c=BANDS[bi][1];LUT[i*4]=parseInt(c.slice(1,3),16);LUT[i*4+1]=parseInt(c.slice(3,5),16);LUT[i*4+2]=parseInt(c.slice(5,7),16);LUT[i*4+3]=BANDS[bi][2]}})();
+  function size(){
+    W=innerWidth;H=innerHeight;dpr=Math.min(2,devicePixelRatio||1);if(W*H*dpr*dpr>4.2e6)dpr=1;
+    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);g.setTransform(dpr,0,0,dpr,0,0);
+    tas.dataset.base=Math.round(H*.58);
+  }
+  const maxDrag=()=>Math.max(190,H*.3);
+  const idx=new Array(S),Z_=new Float32Array(S),XS=new Float32Array(S),BR=new Float32Array(S);
+  function draw(t){
+    g.clearRect(0,0,W,H);
+    const half=W/2,closedW=half+4,Lf=closedW*1.34,e=pd,Wp=closedW*(1-.91*e);
+    const nP=Math.max(5,Math.round(Lf/(W<600?46:80)));
+    const amp=clamp(Math.sqrt(Math.max(0,Lf*Lf-Wp*Wp))/(nP*3.3),2.5,90);
+    const top=34,yb=H+10,wq=Math.max(1.4,Wp/S*1.25);
+    const lag=clamp(vel*30,-32,32),calm=reduce?0:1;
+    // soft shadow cast on the scene beside each inner edge
+    if(Wp<closedW-2){
+      for(const side of [-1,1]){
+        const xe=side<0?Wp:W-Wp,gr=g.createLinearGradient(xe,0,xe-side*54,0);   // fades out toward the exposed scene
+        gr.addColorStop(0,'rgba(20,4,10,.34)');gr.addColorStop(1,'rgba(20,4,10,0)');
+        g.fillStyle=gr;g.fillRect(side<0?xe:xe-54,top,54,H)
+      }
+    }
+    for(const side of [-1,1]){
+      for(let i=0;i<S;i++){
+        const s=(i+.5)/S,x=s*Wp,arg=Math.PI*2*nP*s+1.25+(calm?Math.sin(t*.0009+s*5)*.1*(1-e):0);
+        const z=amp*Math.sin(arg),m=amp*Math.PI*2*nP/Wp*Math.cos(arg),ms=side<0?m:-m;
+        const diff=clamp((.5*ms+.86)/Math.sqrt(1+m*m),0,1);
+        let X=side<0?x:W-x;X+=(X-half)*(z/1500);
+        Z_[i]=z;XS[i]=X;BR[i]=clamp(.6+.52*diff+(z/amp)*.07,.42,1.18);idx[i]=i;
+      }
+      idx.sort((a,b)=>Z_[a]-Z_[b]);
+      for(let k=0;k<S;k++){
+        const i=idx[k],s=(i+.5)/S,X=XS[i],li=(s*255)|0,r=LUT[li*4],gg=LUT[li*4+1],b=LUT[li*4+2],al=LUT[li*4+3],br=BR[i];
+        const jit=1+Math.sin(i*12.9898)*.018;                                   // faint thread texture
+        g.fillStyle='rgba('+Math.min(255,r*br*jit|0)+','+Math.min(255,gg*br*jit|0)+','+Math.min(255,b*br*jit|0)+','+al+')';
+        const sw=calm?(Math.sin(t*.0011+i*.19+side)*1.6+Math.sin(t*.0007+i*.07)*1.2)*(1-.5*e):0,xb=X-side*lag+sw;
+        g.beginPath();g.moveTo(X-wq/2,top);g.lineTo(X+wq/2,top);g.lineTo(xb+wq/2,yb);g.lineTo(xb-wq/2,yb);g.closePath();g.fill();
+      }
+      // inner hem: a darker band and a gold line
+      const hx=side<0?Wp:W-Wp,hw=7;
+      const hg=g.createLinearGradient(hx-hw,0,hx+hw,0);hg.addColorStop(0,'rgba(60,20,30,0)');hg.addColorStop(.45,'rgba(60,20,30,.55)');hg.addColorStop(.5,'rgba(212,175,55,.95)');hg.addColorStop(.58,'rgba(120,80,10,.9)');hg.addColorStop(1,'rgba(60,20,30,0)');
+      g.fillStyle=hg;g.fillRect(hx-hw,top,hw*2,H-top);
+    }
+    // vertical light: darker under the rod and toward the floor
+    g.globalCompositeOperation='source-atop';
+    const vg=g.createLinearGradient(0,top,0,H);vg.addColorStop(0,'rgba(0,0,0,.26)');vg.addColorStop(.16,'rgba(0,0,0,0)');vg.addColorStop(.72,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(30,6,14,.32)');
+    g.fillStyle=vg;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';
+    // gold rod, rings and finials
+    for(const side of [-1,1]){for(let k=0;k<=nP;k++){const s=k/nP,x=s*Wp,X=side<0?x:W-x;
+      g.strokeStyle='#caa02a';g.lineWidth=2.2;g.beginPath();g.ellipse(X,top-3,3.4,7.5,0,0,6.283);g.stroke();
+      g.strokeStyle='rgba(255,244,180,.7)';g.lineWidth=.8;g.beginPath();g.ellipse(X-.6,top-3.6,2.4,6.2,0,2.6,5.4);g.stroke()}}
+    const rg=g.createLinearGradient(0,12,0,30);rg.addColorStop(0,'#fff3b0');rg.addColorStop(.35,'#d4af37');rg.addColorStop(.7,'#8a6a10');rg.addColorStop(1,'#5a4208');
+    g.fillStyle=rg;g.fillRect(0,13,W,14);
+    for(const fx of [14,W-14]){const fg=g.createRadialGradient(fx-3,18,1,fx,21,13);fg.addColorStop(0,'#fff7c4');fg.addColorStop(.5,'#d4af37');fg.addColorStop(1,'#6b4d08');g.fillStyle=fg;g.beginPath();g.arc(fx,20,12,0,6.283);g.fill()}
+    const sh=g.createLinearGradient(0,27,0,52);sh.addColorStop(0,'rgba(0,0,0,.35)');sh.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sh;g.fillRect(0,27,W,25);
+  }
+  function setTassel(){
+    const base=+tas.dataset.base||H*.58,y=base+maxDrag()*pd;
+    tas.style.top=y+'px';cord.style.height=(y-34)+'px';
+    hint.style.opacity=clamp(1-pd*7,0,1);
+    const r=7*(1-pd);rig.style.filter=r>.15?'blur('+r.toFixed(2)+'px)':'';              // the room behind comes into focus as the drapes part
+  }
+  function go(target,dur){const from=p;anim={from,target,t0:performance.now(),dur}}
+  function finish(){
+    if(done)return;done=true;p=pd=1;draw(performance.now());rig.style.filter='';
+    window.__rig&&window.__rig.to({s:1});buzz([20,40,20]);
+    dr.classList.add('gone');setTimeout(()=>{dr.style.display='none'},700);
+  }
+  function loop(n){
+    if(done)return;
+    const dt=Math.min(.05,(n-last)/1000);last=n;
+    if(anim){const k=clamp((n-anim.t0)/anim.dur,0,1),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;p=anim.from+(anim.target-anim.from)*e;if(k>=1)anim=null}
+    pdPrev=pd;pd+=(p-pd)*(1-Math.exp(-dt/.085));vel+=(((pd-pdPrev)/Math.max(dt,.001))-vel)*.3;
+    if(pd>.985&&p>=1){finish();return}
+    if(drag||anim||Math.abs(pd-pdPrev)>.0004||!(tick++&1)||true){draw(n);setTassel()}
+    requestAnimationFrame(loop);
+  }
+  dr.addEventListener('pointerdown',e=>{
+    if(done)return;anim=null;drag={y0:e.clientY,p0:p,moved:false,x0:e.clientX};tas.classList.add('held');dr.style.cursor='grabbing';
+    try{dr.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  dr.addEventListener('pointermove',e=>{
+    if(!drag)return;const dy=e.clientY-drag.y0;if(Math.abs(dy)>7)drag.moved=true;
+    if(drag.moved){const np=clamp(drag.p0+dy/maxDrag(),0,1);if((np*8|0)!==(p*8|0))buzz(6);p=np}
+  });
+  const up=()=>{
+    if(!drag)return;const d=drag;drag=null;tas.classList.remove('held');dr.style.cursor='';
+    if(!d.moved||p>.42)go(1,Math.max(520,900*(1-p)+420));else go(0,520);
+  };
+  dr.addEventListener('pointerup',up);dr.addEventListener('pointercancel',up);
+  tas.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(1,1100)}});
+  addEventListener('resize',()=>{size();draw(performance.now());setTassel()});
+  size();window.__rig&&window.__rig.to({s:1.13});draw(performance.now());setTassel();requestAnimationFrame(loop);
+})();
 
 /* ---------- Apple-style scroll engine ---------- */
 (function(){
