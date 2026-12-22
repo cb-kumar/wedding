@@ -338,6 +338,13 @@ body.l-both span.te+span.en::before,body.l-both span.en+span.te::before{content:
 .env-cam.live{transition:none}
 .tap small{display:block;margin-top:5px;font-size:9px;letter-spacing:.18em;opacity:.7}
 @media (min-width:900px){.wax-halo{width:132px;height:132px;margin:-66px 0 0 -66px}.wax .bhb{font-size:40px}.wax .bhb i{font-size:18px}.tap small{font-size:11px}}
+
+/* ===== performance ===== */
+.paused,.paused *{animation-play-state:paused!important}
+.slide{will-change:transform,opacity!important}
+.dsvg .draw{fill:#f2d06b}
+.dsvg.go .draw{animation:drawin 2s cubic-bezier(.5,0,.3,1) forwards,fillin .8s ease 1.5s forwards}
+.mandap .dglow{animation:none;opacity:.85}
 </style>
 </head>
 <body class="l-both">
@@ -383,7 +390,6 @@ body.l-both span.te+span.en::before,body.l-both span.en+span.te::before{content:
   </div>
 
   <p class="tap">Tap the B ♥ B seal to open ✦<small>or drag &amp; tilt the envelope</small></p>
-  <button class="pill" id="coverMusic">♪ Music · On</button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -572,7 +578,7 @@ body.l-both span.te+span.en::before,body.l-both span.en+span.te::before{content:
     <p id="footGuest" hidden style="margin-top:16px;font-family:'Great Vibes',cursive;font-size:26px;color:var(--gold);opacity:1"></p>
     <div class="divider" style="margin:22px auto 14px">❖</div>
     <div class="fnames"><span class="gold-text">Bhargava</span><i>♥</i><span class="gold-text">Bhagya</span></div>
-    <p style="margin-top:26px;font-family:'Cinzel',serif;font-size:10px;letter-spacing:.22em;color:var(--gold);opacity:.45">VERSION 19 · LIVE ENVELOPE</p>
+    <p style="margin-top:26px;font-family:'Cinzel',serif;font-size:10px;letter-spacing:.22em;color:var(--gold);opacity:.45">VERSION 20 · SMOOTH SCROLL</p>
   </footer>
 </main>
 
@@ -627,7 +633,6 @@ function loadAudio(){
   return aready;
 }
 function syncMusic(){
-  $('coverMusic').textContent='♪ Music · '+(musicWanted?'On':'Off');
   const b=$('musicBtn');b.style.background=musicOn?'var(--gold)':'';b.style.color=musicOn?'var(--maroon)':'';
 }
 function musicStart(){
@@ -644,7 +649,6 @@ function musicStart(){
   if(actx&&actx.state==='suspended')actx.resume();   // resume inside the tap itself (iOS needs this)
 }
 function musicStop(){musicWanted=false;musicOn=false;if(actx)actx.suspend();syncMusic()}
-$('coverMusic').addEventListener('click',e=>{e.stopPropagation();musicWanted=!musicWanted;syncMusic()});
 $('musicBtn').addEventListener('click',()=>{if(musicOn){musicStop();toast('Music off')}else{musicStart();toast('Music on ♪')}});
 document.addEventListener('visibilitychange',()=>{if(!actx||!musicOn)return;if(document.hidden)actx.suspend();else actx.resume()});
 syncMusic();
@@ -652,14 +656,16 @@ loadAudio().catch(()=>{});   // decode early so the first tap starts instantly
 
 /* ---------- particle field: gold dust + petals (petals react to scrolling) ---------- */
 function Field(cv,o){
-  const c=cv.getContext('2d');let W,H,dpr,ps=[],run=false,last=0,lastY=scrollY||0,T=0;
+  const c=cv.getContext('2d');let W,H,dpr,ps=[],run=false,last=0,lastY=scrollY||0,T=0,slowN=0,lite=false;
   const cols=['#F59E0B','#FF8C1A','#FBBF24','#fff7e6','#f9a8b8','#e11d48'];
   function size(){dpr=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;c.setTransform(dpr,0,0,dpr,0,0)}
   function mkD(f){return{t:'d',x:rnd(0,W),y:f?rnd(0,H):H+10,r:rnd(.7,2.3),vy:-rnd(8,24),vx:rnd(-5,5),ph:rnd(0,6.3),a:rnd(.4,.95)}}
   function mkP(f){return{t:'p',x:rnd(0,W),y:f?rnd(0,H):-20,s:rnd(5,9),vy:rnd(20,44),vx:rnd(-12,12),rot:rnd(0,6.3),vr:rnd(-1.6,1.6),ph:rnd(0,6.3),col:cols[Math.floor(rnd(0,cols.length))]}}
   function fill(){ps=[];for(let i=0;i<(o.dust||0);i++)ps.push(mkD(true));for(let i=0;i<(o.petals||0);i++)ps.push(mkP(true))}
   function loop(ts){
-    if(!run)return;const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;T+=dt;
+    if(!run)return;const raw=(ts-last)/1000,dt=Math.min(.05,raw||.016);last=ts;T+=dt;
+    if(raw>.026)slowN++;else slowN=Math.max(0,slowN-1);
+    if(slowN>25&&!lite){lite=true;ps.length=Math.ceil(ps.length*.5)}
     const dy=(scrollY||0)-lastY;lastY=scrollY||0;
     c.clearRect(0,0,W,H);
     let dead=false;
@@ -676,7 +682,7 @@ function Field(cv,o){
         p.x+=p.vx*dt+Math.sin(T+p.ph)*.12;p.y+=p.vy*dt-dy*.25;
         if(p.y<-10||p.y>H+30){Object.assign(p,mkD(false));if(dy>0)p.y=H+10}
         const al=p.a*(.55+.45*Math.sin(T*2.2+p.ph));
-        c.globalAlpha=al*.25;c.fillStyle='#ffe08a';c.beginPath();c.arc(p.x,p.y,p.r*3.2,0,6.283);c.fill();
+        if(!lite){c.globalAlpha=al*.25;c.fillStyle='#ffe08a';c.beginPath();c.arc(p.x,p.y,p.r*3.2,0,6.283);c.fill()}
         c.globalAlpha=al;c.fillStyle='#fff1b8';c.beginPath();c.arc(p.x,p.y,p.r,0,6.283);c.fill();
       }else{
         p.x+=(p.vx+Math.sin(T*.9+p.ph)*14)*dt;p.y+=p.vy*dt-dy*.45;p.rot+=(p.vr+dy*.01)*dt*2;
@@ -739,7 +745,7 @@ garland($('events'));
   el('path',{d:'M140 34 q10 -24 20 0'},art);el('circle',{cx:150,cy:14,r:5},art);
   el('path',{d:'M54 140 q-16 50 -6 120 M246 140 q16 50 6 120'},art);
   const fl=el('g',{},g);
-  flowers(fl,spaced([...quad([44,130],[44,38],[150,34]),...quad([150,34],[256,38],[256,130])],10),.8);
+  flowers(fl,spaced([...quad([44,130],[44,38],[150,34]),...quad([150,34],[256,38],[256,130])],15),.8);
   [[60,350],[240,350]].forEach((p,i)=>{
     const d=el('g',{transform:'translate('+p[0]+','+p[1]+')'},g);
     el('circle',{cx:0,cy:-16,r:26,fill:'url(#glw)',class:'dglow'},d);
@@ -822,13 +828,20 @@ $('petalBtn').addEventListener('click',()=>{pageFx.burst(16);toast('Blessings �
 
 /* ---------- Apple-style scroll engine ---------- */
 (function(){
-  const prog=e=>{const r=e.getBoundingClientRect();return clamp(-r.top/Math.max(1,r.height-innerHeight),0,1)};
+  // layout is measured ONCE (not every frame) so scrolling never forces the browser to re-layout
+  const L={hero:0,heroH:1,story:0,storyH:1,words:0,wordsH:1,doc:1,vh:innerHeight,hh:innerHeight};
+  const prog=(top,h)=>clamp((scrollY-top)/Math.max(1,h-L.vh),0,1);
   const heroWrap=$('heroWrap'),heroEl=$('hero'),heroPhoto=document.querySelector('.hero-photo'),hpMain=$('hpMain'),lens=$('lens'),vig=$('vig'),bloom=$('bloom'),streak=$('streak'),macro=$('macro'),zcap=$('zcap'),heroGar=document.querySelector('#hero .garland'),heroInner=$('heroInner'),hint=$('scrollHint');
   const story=$('story'),slides=[...document.querySelectorAll('.slide')],sdots=[...$('storyDots').children],glow=$('glow');
-  const wordsWrap=$('words'),st=$('statement'),bar=$('progress'),rail=$('rail'),rdots=[...$('railDots').children],dateSvg=$('dateSvg');
+  const mandapEl=$('mandap'),stageGar=document.querySelector('#story .garland'),wordsWrap=$('words'),st=$('statement'),bar=$('progress'),rail=$('rail'),rdots=[...$('railDots').children],dateSvg=$('dateSvg');
   st.innerHTML=st.textContent.trim().split(/\s+/).map(w=>'<span>'+w+'</span>').join(' ');
   const ws=[...st.children];
-  let FX=0,FY=0,hS=0,lastT=performance.now(),loop=false;
+  let FX=0,FY=0,hS=0,lastT=performance.now(),loop=false,lastLit=-1,lastActive=-1,lastGo=null;
+  function layout(){
+    const sy=scrollY,m=(el)=>{const r=el.getBoundingClientRect();return[r.top+sy,r.height]};
+    [L.hero,L.heroH]=m(heroWrap);[L.story,L.storyH]=m(story);[L.words,L.wordsH]=m(wordsWrap);
+    L.doc=document.documentElement.scrollHeight;L.vh=innerHeight;L.hh=heroEl.clientHeight;
+  }
   const schedule=()=>{if(!loop){loop=true;requestAnimationFrame(()=>{loop=false;frame()})}};
   function focus(){ // focal point = the ring exchange, in hero-photo pixels
     const w=hpMain.offsetWidth,h=hpMain.offsetHeight;FX=.484*w;FY=.79*h;
@@ -845,14 +858,14 @@ $('petalBtn').addEventListener('click',()=>{pageFx.burst(16);toast('Blessings �
     rdots.forEach((x,i)=>x.classList.toggle('on',i===best));
   }
   function frame(){
-    const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;
+    const y=scrollY,h=L.doc-L.vh;
     bar.style.width=(h>0?y/h*100:0)+'%';
-    const hT=prog(heroWrap),nowT=performance.now(),dtS=Math.min(.1,(nowT-lastT)/1000||.016);lastT=nowT;
+    const hT=prog(L.hero,L.heroH),nowT=performance.now(),dtS=Math.min(.1,(nowT-lastT)/1000||.016);lastT=nowT;
     hS+=(hT-hS)*(1-Math.exp(-dtS/.22));if(Math.abs(hT-hS)<.0003)hS=hT;   // glide toward the target
     let p=hS;
     {
       const zp=clamp(p/.86,0,1),e=zp*zp*zp*(zp*(zp*6-15)+10);                     // smootherstep push-in
-      const sc=1+e*2.5,ty=e*(heroEl.clientHeight*.42-FY);                         // glide the rings to screen centre
+      const sc=1+e*2.5,ty=e*(L.hh*.42-FY);                         // glide the rings to screen centre
       heroPhoto.style.transform='translate3d(0,'+ty+'px,0) scale('+sc+') rotate('+(-e*1.8)+'deg)';
       heroPhoto.style.filter='saturate('+(1+e*.3)+') contrast('+(1+e*.1)+')';
       hpMain.style.setProperty('--m',clamp(p*14,0,1));
@@ -868,31 +881,39 @@ $('petalBtn').addEventListener('click',()=>{pageFx.burst(16);toast('Blessings �
     heroInner.style.opacity=clamp(1-p*1.7,0,1);
     heroInner.style.transform='translateY('+(p*-70)+'px) scale('+(1-p*.08)+')';
     hint.style.opacity=clamp(.6-p*3,0,.6);
-    p=prog(story);const t=p*slides.length;let active=0;
+    p=prog(L.story,L.storyH);const t=p*slides.length;let active=0;
     const ops=[];
     slides.forEach((e,i)=>{
       const d=t-(i+.5),a=Math.abs(d),o=clamp((.5-a)*4,0,1);
       ops[i]=o;
       e.style.opacity=o;
       e.style.transform='translateY(calc(-50% + '+(d*-110)+'px)) scale('+(1-Math.min(a,.7)*.16)+')';
-      e.style.filter=o<1?'blur('+((1-o)*9)+'px)':'none';
+      e.style.visibility=o>.01?'visible':'hidden';        // hidden slides cost nothing to paint
       if(a<.5)active=i;
     });
-    sdots.forEach((x,i)=>x.classList.toggle('on',i===active));
+    if(active!==lastActive){lastActive=active;sdots.forEach((x,i)=>x.classList.toggle('on',i===active))}
+    mandapEl.classList.toggle('paused',ops[3]<.03);                    // flames only flicker while you can see them
+    stageGar.classList.toggle('paused',ops[3]>.04);                    // keep the garland still while the date is drawn
     if(started){
       if(ops[3]>.35)dateSvg.classList.add('go');else if(ops[3]<.02)dateSvg.classList.remove('go');
-      const hp=prog(heroWrap);if(hp<.1)heroInner.classList.add('go');else if(hp>.6)heroInner.classList.remove('go');
+      if(hT<.1)heroInner.classList.add('go');else if(hT>.6)heroInner.classList.remove('go');
     }
     glow.style.transform='translate('+Math.sin(p*6)*50+'px,'+(p-.5)*-160+'px) scale('+(1+p*.8)+')';
-    p=prog(wordsWrap);const lit=Math.round(clamp(p*1.25,0,1)*ws.length);
-    ws.forEach((w,i)=>w.classList.toggle('lit',i<lit));
+    p=prog(L.words,L.wordsH);const lit=Math.round(clamp(p*1.25,0,1)*ws.length);
+    if(lit!==lastLit){lastLit=lit;ws.forEach((w,i)=>w.classList.toggle('lit',i<lit))}
     if(hS!==hT)schedule();
   }
   let tick=false;
   addEventListener('scroll',schedule,{passive:true});
   rail.addEventListener('scroll',()=>requestAnimationFrame(tilt),{passive:true});
-  addEventListener('resize',()=>{focus();frame();tilt()});
-  focus();frame();tilt();setTimeout(()=>{focus();frame();tilt()},600);
+  addEventListener('resize',()=>{layout();focus();frame();tilt()});
+  addEventListener('load',()=>{layout();frame()});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{layout();frame()});
+  setInterval(()=>{if(!document.hidden){layout();schedule()}},1500);
+  layout();focus();frame();tilt();setTimeout(()=>{layout();focus();frame();tilt()},600);
+  // sleep every endless animation that is off-screen
+  const io2=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('paused',!e.isIntersecting)),{rootMargin:'60px'});
+  document.querySelectorAll('.garland,.mono,.mandala').forEach(x=>io2.observe(x));
 })();
 
 /* ---------- countdown / reveal / calendar / share ---------- */
