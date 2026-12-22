@@ -424,6 +424,27 @@ body.l-both span.te+span.en::before,body.l-both span.en+span.te::before{content:
 .mmenu button>span{font-family:'Cinzel',serif;letter-spacing:.2em}
 .mmenu button b{font-size:20px}
 @media (min-width:900px){.mpick .mh{width:58px;height:58px;font-size:26px}.mpick .mp-l{font-size:12px}}
+
+/* ===================== cinematic camera ===================== */
+.rig{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;will-change:transform;transform-origin:50% 55%}
+.c-top,.tap,.mpick{transition:opacity .9s ease,filter .9s ease}
+#cover.opening .c-top,#cover.opening .tap,#cover.opening .mpick{opacity:0;filter:blur(9px)}        /* rack-focus: the background softens, the seal stays sharp */
+.wax.break{animation:waxbreak .95s cubic-bezier(.2,.7,.3,1) forwards}                              /* the crack plays in slow motion */
+.shard{animation-duration:1.5s!important}
+.grain{position:absolute;inset:-50%;z-index:6;pointer-events:none;opacity:.10;mix-blend-mode:overlay;animation:grain .9s steps(6) infinite;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+.flare{position:absolute;left:-10%;right:-10%;top:44%;height:3px;z-index:5;pointer-events:none;opacity:0;mix-blend-mode:screen;filter:blur(1.2px);
+  background:linear-gradient(90deg,transparent,rgba(255,226,150,0) 18%,rgba(255,240,180,.95) 50%,rgba(255,226,150,0) 82%,transparent);box-shadow:0 0 34px 12px rgba(255,190,90,.35)}
+.flare::before,.flare::after{content:"";position:absolute;top:50%;border-radius:50%;background:radial-gradient(circle,rgba(255,214,140,.55),transparent 70%)}
+.flare::before{left:30%;width:70px;height:70px;margin:-35px 0 0 -35px}
+.flare::after{left:68%;width:120px;height:120px;margin:-60px 0 0 -60px;background:radial-gradient(circle,rgba(190,170,255,.28),transparent 70%)}
+#cover.flaring .flare{animation:flare 2.1s ease-out forwards}
+@keyframes flare{0%{opacity:0;transform:scaleX(.1)}22%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1.5)}}
+.lbx{position:fixed;left:0;right:0;height:0;background:#000;z-index:110;pointer-events:none;transition:height .9s cubic-bezier(.65,0,.25,1)}
+.lbx.t{top:0}.lbx.b{bottom:0}
+body.cine .lbx{height:8.5vh}
+.flash{position:fixed;inset:0;z-index:108;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 42%,#fff6d8,#ffd27a 55%,#c98a2a)}
 </style>
 </head>
 <body class="l-both">
@@ -441,6 +462,8 @@ body.l-both span.te+span.en::before,body.l-both span.en+span.te::before{content:
   <div class="beam"></div>
   <div class="frame"></div>
 
+  <div class="grain"></div><div class="flare"></div>
+  <div class="rig" id="rig">
   <div class="c-top">
     <p class="te keep bl">శ్రీరస్తు • శుభమస్తు • అవిఘ్నమస్తు</p>
     <div id="guestWrap" hidden><span class="dear">Dear</span><span class="gname script" id="guestName"></span></div>
@@ -471,7 +494,9 @@ body.l-both span.te+span.en::before,body.l-both span.en+span.te::before{content:
   <p class="tap">Tap the B ♥ B seal to open ✦<small>or drag &amp; tilt the envelope</small></p>
   <div class="mpick" id="mpick"><span class="mp-l"><span class="en">Choose your music</span><span class="te">సంగీతం</span></span>
     <button class="mh" data-t="a" aria-label="Music one">❤️</button><button class="mh" data-t="b" aria-label="Music two">♥️</button><button class="mh off" data-t="off" aria-label="No music">🔇</button></div>
+  </div>
 </div>
+<div class="lbx t"></div><div class="lbx b"></div><div class="flash" id="flash"></div>
 
 <div class="toast" id="toast"></div>
 <canvas id="fx"></canvas>
@@ -693,7 +718,7 @@ body.l-both span.te+span.en::before,body.l-both span.en+span.te::before{content:
     <p id="footGuest" hidden style="margin-top:16px;font-family:'Great Vibes',cursive;font-size:26px;color:var(--gold);opacity:1"></p>
     <div class="divider" style="margin:22px auto 14px">❖</div>
     <div class="fnames"><span class="gold-text">Bhargava</span><i>♥</i><span class="gold-text">Bhagya</span></div>
-    <p style="margin-top:26px;font-family:'Cinzel',serif;font-size:10px;letter-spacing:.22em;color:var(--gold);opacity:.45">VERSION 25 · SMOOTH KNOT</p>
+    <p style="margin-top:26px;font-family:'Cinzel',serif;font-size:10px;letter-spacing:.22em;color:var(--gold);opacity:.45">VERSION 26 · CINEMATIC</p>
   </footer>
 </main>
 
@@ -938,22 +963,48 @@ function flyCard(){
 function openInvite(){
   if(opened)return;opened=true;
   if(musicWanted)musicStart();
-  $('wax').classList.add('break');shards();
-  const env=$('env'),cover=$('cover');cover.classList.add('opening');
-  (window.__envRelease||(()=>$('envCam').classList.add('on')))();                        // camera swings from wherever you tilted it to face-on
+  const env=$('env'),cover=$('cover'),rig=$('rig'),wax=$('wax');
+  // aim the camera at the seal and push in close (POV dolly)
+  const rr=rig.getBoundingClientRect(),wr=wax.getBoundingClientRect();
+  rig.style.transformOrigin=(wr.left+wr.width/2-rr.left)+'px '+(wr.top+wr.height/2-rr.top)+'px';
+  document.body.classList.add('cine');                 // widescreen bars slide in
+  window.__rig&&window.__rig.to({s:1.62,ty:0,roll:-2.2});
+  cover.classList.add('opening');
+  setTimeout(()=>{wax.classList.add('break');shards();buzz(25)},380);                     // the wax cracks, slowly
+  (window.__envRelease||(()=>$('envCam').classList.add('on')))();                        // the envelope swings face-on
   const mid=()=>{const q=env.getBoundingClientRect();return[q.left+q.width/2,q.top+q.height*.42]};
-  setTimeout(()=>{env.classList.add('open');const m=mid();coverFx.spray(m[0],m[1],80);buzz(30)},520);   // flap opens, light + gold burst
-  setTimeout(()=>{env.classList.add('rise');const m=mid();coverFx.spray(m[0],m[1]-30,55)},1250);
-  setTimeout(flyCard,2400);                                          // the card dives to full screen = the hero photo
+  setTimeout(()=>{env.classList.add('open');cover.classList.add('flaring');const m=mid();coverFx.spray(m[0],m[1],90);buzz(30)},1050);   // flap opens: light spills out, lens flare streaks across
+  setTimeout(()=>{window.__rig&&window.__rig.to({s:1.28,ty:34,roll:1.2})},1500);        // camera cranes up and eases back
+  setTimeout(()=>{env.classList.add('rise');const m=mid();coverFx.spray(m[0],m[1]-30,55)},1750);   // the card slides out
+  setTimeout(()=>{window.__rig&&window.__rig.to({s:1.5,ty:60,roll:0});flyCard()},3000);   // camera follows the card as it flies into frame
   setTimeout(()=>{
+    const f=$('flash');f.animate([{opacity:0},{opacity:.92,offset:.32},{opacity:0}],{duration:1000,easing:'ease-out'});
+    document.body.classList.remove('cine');
+    window.__settle=performance.now();
     cover.classList.add('done');started=true;
     $('heroInner').classList.add('go');
     $('fab').hidden=false;$('langBtn').hidden=false;
     document.body.style.overflow='';
     scrollTo(0,0);pageFx.start();pageFx.burst(10);
-  },3900);
-  setTimeout(()=>{cover.style.display='none';coverFx.stop()},5200);
+    window.dispatchEvent(new Event('scroll'));
+  },4550);
+  setTimeout(()=>{cover.style.display='none';coverFx.stop()},6000);
 }
+
+/* ---------- hand-held camera: slow drift + eased dolly / crane / roll ---------- */
+(function(){
+  const rig=$('rig'),cover=$('cover');const st={s:1,ty:0,roll:0},tg={s:1,ty:0,roll:0};
+  window.__rig={to(o){Object.assign(tg,o)}};
+  let last=performance.now();
+  (function loop(n){
+    if(cover.style.display==='none')return;
+    const dt=Math.min(.05,(n-last)/1000);last=n;const k=1-Math.exp(-dt/.42);
+    st.s+=(tg.s-st.s)*k;st.ty+=(tg.ty-st.ty)*k;st.roll+=(tg.roll-st.roll)*k;
+    const t=n/1000,w=reduce?0:1;
+    rig.style.transform='translate3d('+(w*Math.sin(t*.8)*2.4)+'px,'+(st.ty+w*Math.cos(t*.67)*2.4)+'px,0) scale('+st.s+') rotate('+(st.roll+w*(Math.sin(t*.55)*.3+Math.sin(t*1.31)*.12))+'deg)';
+    requestAnimationFrame(loop);
+  })(last);
+})();
 document.body.style.overflow='hidden';
 $('wax').addEventListener('click',e=>{e.stopPropagation();openInvite()});
 $('env').addEventListener('click',e=>{if(opened)return;const w=$('wax');w.classList.remove('nudge');void w.offsetWidth;w.classList.add('nudge')});   // only the B♥B seal opens it
@@ -1032,7 +1083,9 @@ $('petalBtn').addEventListener('click',()=>{pageFx.burst(16);toast('Blessings �
     {
       const zp=clamp(p/.86,0,1),e=zp*zp*zp*(zp*(zp*6-15)+10);                     // smootherstep push-in
       const sc=1+e*2.5,ty=e*(L.hh*.42-FY);                         // glide the rings to screen centre
-      heroPhoto.style.transform='translate3d(0,'+ty+'px,0) scale('+sc+') rotate('+(-e*1.8)+'deg)';
+      const sel=(performance.now()-(window.__settle||-1e9))/3000,sk=sel>=1?0:Math.pow(1-Math.max(0,sel),3);   // 1 -> 0 over 3s, decelerating
+      heroPhoto.style.transform='translate3d(0,'+ty+'px,0) scale('+(sc*(1+.13*sk))+') rotate('+(-e*1.8+1.5*sk)+'deg)';
+      if(sk>0)schedule();
       heroPhoto.style.filter='saturate('+(1+e*.3)+') contrast('+(1+e*.1)+')';
       hpMain.style.setProperty('--m',clamp(p*14,0,1));
       macro.style.opacity=clamp((e-.1)/.35,0,1);
